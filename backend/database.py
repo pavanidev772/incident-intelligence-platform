@@ -4,8 +4,7 @@ import os
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-
-
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./incidentiq.db")
 
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace(
@@ -13,6 +12,7 @@ if DATABASE_URL.startswith("postgresql://"):
         "postgresql+psycopg://",
         1
     )
+
 is_sqlite = DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(
