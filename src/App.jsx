@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const statusOptions = ["Open", "Investigating", "Monitoring", "Resolved"];
 const priorityOptions = ["Critical", "High", "Medium", "Low"];
