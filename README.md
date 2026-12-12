@@ -133,6 +133,24 @@ Core features have been implemented and tested locally. Additional testing, secu
 - Improved profile synchronisation
 - Additional security testing
 - Production deployment improvements
+## Application Screenshots
+
+### Login Page
+![IncidentIQ Login Page](Login%20page.png)
+
+### Dashboard
+![IncidentIQ Dashboard](Dashboard.png)
+
+### Incidents List
+![IncidentIQ Incidents](Incidents_Page.png)
+
+### Incident Details
+![IncidentIQ Incident Details](Incident%20details%20page.png)
+
+### Analytics Dashboard
+![IncidentIQ Analytics](Analytics%20page.png)
+
+
 
 ## Author
 
