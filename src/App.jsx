@@ -942,11 +942,11 @@ const navItems = [
               <div className="analytics-summary"><span>Application</span><strong>IncidentIQ</strong></div>
               <div className="analytics-summary"><span>Frontend</span><strong>React + Vite</strong></div>
               <div className="analytics-summary"><span>Backend</span><strong>FastAPI</strong></div>
-              <div className="analytics-summary"><span>Database</span><strong>SQLite</strong></div>
+              <div className="analytics-summary"><span>Database</span><strong>Neon PostgreSQL</strong></div>
               <div className="analytics-summary"><span>API endpoint</span><strong>{API_URL}</strong></div>
               <div className="analytics-summary"><span>API health</span><strong>Check /health</strong></div>
               <p style={{ color: "#8994b2", fontSize: 11, lineHeight: 1.7, marginTop: 18 }}>
-                This is a local development prototype. Authentication, production deployment, and multi-user access have not been configured.
+                IncidentIQ is deployed on Render with a FastAPI backend, Neon PostgreSQL database, and JWT-based authentication. Authentication, production deployment, and multi-user access have not been configured.
               </p>
               <button type="button" className="text-button" onClick={loadIncidents}>Refresh incident data ↻</button>
             </div>
