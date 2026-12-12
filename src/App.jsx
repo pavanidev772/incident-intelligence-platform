@@ -45,11 +45,17 @@ function App() {
   const [page, setPage] = useState("Dashboard");
   const [selectedId, setSelectedId] = useState(null);
   const [selectedNotes, setSelectedNotes] = useState([]);
-  const [selectedActivities, setSelectedActivities] = useState([]);
+  const [dashboardActivities, setDashboardActivities] = useState([]);
+
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [apiError, setApiError] = useState("");
+  const [token, setToken] = useState(
+  () => sessionStorage.getItem("incidentiq-token") || ""
+);
+const [loginEmail, setLoginEmail] = useState("");
+const [loginPassword, setLoginPassword] = useState("");
 
   const [profile, setProfile] = useState(() => {
     try {
@@ -59,6 +65,45 @@ function App() {
       return defaultProfile;
     }
   });
+  const handleLogin = async (e) => {
+  e.preventDefault();
+  setApiError("");
+
+  try {
+    const response = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: loginEmail,
+        password: loginPassword,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Login failed");
+    }
+
+    sessionStorage.setItem("incidentiq-token", data.access_token);
+    setToken(data.access_token);
+    setLoginPassword("");
+  } catch (error) {
+    setApiError(error.message);
+  }
+};
+const handleLogout = () => {
+  sessionStorage.removeItem("incidentiq-token");
+  setToken("");
+  setLoginEmail("");
+  setLoginPassword("");
+  setIncidents([]);
+  setSelectedId(null);
+  setPage("Dashboard");
+  setApiError("");
+};
 
   useEffect(() => {
     try {
@@ -110,26 +155,82 @@ function App() {
     })),
     [incidents]
   );
+async function loadIncidents() {
+  try {
+    const response = await fetch(`${API_URL}/incidents`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-  async function loadIncidents() {
-    try {
-      const response = await fetch(`${API_URL}/incidents`);
-      if (!response.ok) throw new Error("Could not load incidents. Check that the backend is running.");
-      const data = await response.json();
-      setIncidents(Array.isArray(data) ? data.map(mapIncident) : []);
-      setApiError("");
-    } catch (error) {
-      setApiError(error.message || "Unable to connect to the IncidentIQ API.");
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+      throw new Error("Could not load incidents. Check that the backend is running.");
     }
+
+    const data = await response.json();
+    const incidentList = Array.isArray(data)
+      ? data.map(mapIncident)
+      : [];
+
+    setIncidents(incidentList);
+
+    const activityResults = await Promise.all(
+      incidentList.map(async (incident) => {
+        try {
+          const activityResponse = await fetch(
+            `${API_URL}/incidents/${incident.id}/activities`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (!activityResponse.ok) return [];
+
+          const activities = await activityResponse.json();
+
+          return Array.isArray(activities)
+            ? activities.map((activity) => ({
+                ...activity,
+                incidentTitle: incident.title,
+              }))
+            : [];
+        } catch {
+          return [];
+        }
+      })
+    );
+
+    const allActivities = activityResults
+      .flat()
+      .sort(
+        (a, b) =>
+          new Date(b.created_at) - new Date(a.created_at)
+      );
+
+    setDashboardActivities(allActivities.slice(0, 8));
+    setApiError("");
+  } catch (error) {
+    setApiError(error.message || "Unable to connect to the IncidentIQ API.");
+  } finally {
+    setLoading(false);
   }
+}
 
   async function loadIncidentDetails(incidentId) {
     try {
       const [notesResponse, activitiesResponse] = await Promise.all([
-        fetch(`${API_URL}/incidents/${incidentId}/notes`),
-        fetch(`${API_URL}/incidents/${incidentId}/activities`)
+        fetch(`${API_URL}/incidents/${incidentId}/notes`, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+}),
+fetch(`${API_URL}/incidents/${incidentId}/activities`, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+}),
       ]);
 
       if (notesResponse.ok) {
@@ -152,9 +253,12 @@ function App() {
   }
 
   useEffect(() => {
+  if (token) {
     loadIncidents();
-  }, []);
-
+  } else {
+    setLoading(false);
+  }
+}, [token]);
   function openIncident(incident) {
     setSelectedId(incident.id);
     setNote("");
@@ -172,7 +276,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/incidents`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+       headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+},
         body: JSON.stringify(form)
       });
 
@@ -209,7 +316,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/incidents/${selectedIncident.id}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+},
         body: JSON.stringify({ status: newStatus })
       });
       const data = await response.json();
@@ -233,7 +343,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/incidents/${selectedIncident.id}/notes`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+},
         body: JSON.stringify({ content: note.trim() })
       });
       const data = await response.json();
@@ -256,8 +369,11 @@ function App() {
     setInvestigation(null);
     try {
       const response = await fetch(`${API_URL}/incidents/${selectedIncident.id}/investigate`, {
-        method: "POST"
-      });
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Investigation could not be completed.");
 
@@ -274,20 +390,51 @@ function App() {
     setApiError("");
     setPage(nextPage);
   }
-
-  const navItems = [
-    ["Dashboard", "◫"],
-    ["Incidents", "◈"],
-    ["Analytics", "⌁"],
-    ["Profile", "♙"],
-    ["Settings", "⚙"]
-  ];
+const navItems = [
+  ["Dashboard", "▦"],
+  ["Incidents", "⚠"],
+  ["Analytics", "▥"],
+  ["Profile", "👤"],
+  ["Settings", "⚙"]
+];
 
   return (
+      !token ? (
+    <div className="login-container">
+      <form onSubmit={handleLogin} className="login-form">
+        <h1>IncidentIQ</h1>
+        <h2>Welcome Back</h2>
+        <p>Sign in to manage your incidents.</p>
+
+        <input
+          type="email"
+          placeholder="Email address"
+          value={loginEmail}
+          onChange={(e) => setLoginEmail(e.target.value)}
+          required
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={loginPassword}
+          onChange={(e) => setLoginPassword(e.target.value)}
+          required
+        />
+
+        {apiError && <p className="error-message">{apiError}</p>}
+
+        <button type="submit">Sign In</button>
+      </form>
+    </div>
+  ) : (
+
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">✳</div>
+         <div className="brand-mark">
+  <span>IQ</span>
+</div>
           <div>
             <strong>incidentIQ</strong>
             <small>INTELLIGENCE PLATFORM</small>
@@ -318,6 +465,7 @@ function App() {
             <span>{profile.fullName || "Your profile"}</span>
           </button>
         </div>
+
       </aside>
 
       <main className="main-area">
@@ -327,9 +475,18 @@ function App() {
             <strong>{page === "Details" ? "Incident details" : page}</strong>
           </div>
           <div className="topbar-user">
-            <span>{profile.fullName || "Operations Team"}</span>
-            <div className="avatar">{profileInitials}</div>
-          </div>
+  <span>{profile.fullName || "Operations Team"}</span>
+  <div className="avatar">{profileInitials}</div>
+ <button
+  type="button"
+  className="logout-button"
+  onClick={handleLogout}
+  title="Logout"
+>
+  <span>↪</span>
+  Logout
+</button>
+</div>
         </header>
 
         {apiError && (
@@ -368,11 +525,107 @@ function App() {
                 <strong>{resolved}</strong>
                 <small>Marked as resolved</small>
               </div>
+
             </div>
 
+            <div className="status-chart-card">
+              <h2>Incidents by status</h2>
+              <p>Current distribution of reported incidents.</p>
+
+              {["Open", "Investigating", "Monitoring", "Resolved"].map((status) => {
+                const count = incidents.filter(
+                  (incident) => incident.status === status
+                ).length;
+
+                const percentage = incidents.length
+                  ? Math.round((count / incidents.length) * 100)
+                  : 0;
+
+                return (
+                  <div className="status-chart-row" key={status}>
+                    <div className="status-chart-label">
+                      <span>{status}</span>
+                      <strong>{count}</strong>
+                    </div>
+
+                    <div className="status-chart-track">
+                      <div
+                        className={`status-chart-fill ${status.toLowerCase()}`}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+
+                    <small>{percentage}%</small>
+                  </div>
+                );
+              })}
+            </div>
+
+
+            <div className="priority-chart-card">
+              <h2>Incidents by priority</h2>
+              <p>Distribution of incidents across priority levels.</p>
+
+              {["Critical", "High", "Medium", "Low"].map((priority) => {
+                const count = incidents.filter(
+                  (incident) => incident.priority === priority
+                ).length;
+
+                const percentage = incidents.length
+                  ? Math.round((count / incidents.length) * 100)
+                  : 0;
+
+                return (
+                  <div className="status-chart-row" key={priority}>
+                    <div className="status-chart-label">
+                      <span>{priority}</span>
+                      <strong>{count}</strong>
+                    </div>
+
+                    <div className="status-chart-track">
+                      <div
+                        className={`priority-chart-fill ${priority.toLowerCase()}`}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+
+                    <small>{percentage}%</small>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="activity-timeline-card">
+              <h2>Recent activity</h2>
+              <p>Latest updates across your incidents.</p>
+
+              {dashboardActivities.length > 0 ? (
+                <div className="activity-timeline">
+                  {dashboardActivities.map((activity) => (
+                    <div
+                      className="activity-timeline-item"
+                      key={`${activity.incident_id}-${activity.id}`}
+                    >
+                      <span className="activity-timeline-dot"></span>
+
+                      <div className="activity-timeline-content">
+                        <strong>{activity.action}</strong>
+                        <small>
+                          {activity.incidentTitle ||
+                            `Incident #${activity.incident_id}`}
+                        </small>
+                        <small>{formatTime(activity.created_at)}</small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>No recent activity available.</p>
+              )}
+            </div>
             <div className="panel">
               <div className="panel-heading">
                 <div>
+
                   <h2>Recent incidents</h2>
                   <p>Latest incidents recorded in the workspace.</p>
                 </div>
@@ -698,9 +951,10 @@ function App() {
             </div>
           </section>
         )}
-      </main>
+           </main>
     </div>
-  );
+  )
+);
 }
 
 export default App;

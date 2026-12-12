@@ -1,8 +1,21 @@
+
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
 from database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    full_name = Column(String(100), nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    incidents = relationship("Incident", back_populates="owner")
 
 
 class Incident(Base):
@@ -15,6 +28,10 @@ class Incident(Base):
     priority = Column(String(50), nullable=False)
     status = Column(String(50), default="Open")
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    owner = relationship("User", back_populates="incidents")
 
     notes = relationship(
         "IncidentNote",

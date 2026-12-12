@@ -77,11 +77,13 @@ button {
   height: 40px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--gold-light), var(--terracotta));
-  color: var(--navy);
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
   border-radius: 12px;
-  font-size: 25px;
+  font-size: 17px;
   font-weight: 800;
+  letter-spacing: -1px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
 .brand strong {
@@ -126,9 +128,10 @@ button {
 
 .nav-item:hover,
 .nav-item.active {
-  background: rgba(237, 183, 90, 0.12);
-  border-color: rgba(237, 183, 90, 0.25);
-  color: var(--gold-light);
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+  transition: all 0.2s ease;
 }
 
 .nav-item.active {
@@ -796,4 +799,340 @@ h1 span {
   .stats-grid {
     grid-template-columns: 1fr;
   }
+}
+/* ========== INCIDENTIQ LOGIN PAGE ========== */
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #101827, #1e3a5f);
+  padding: 20px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-form h1 {
+  color: #2563eb;
+  font-size: 30px;
+  text-align: center;
+  margin: 0;
+}
+
+.login-form h2 {
+  color: #172033;
+  text-align: center;
+  margin: 0;
+}
+
+.login-form p {
+  color: #64748b;
+  text-align: center;
+}
+
+.login-form input {
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+.login-form input:focus {
+  border-color: #2563eb;
+}
+
+.login-form button {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-form button:hover {
+  background: #1d4ed8;
+}
+
+.login-form .error-message {
+  color: #dc2626;
+}
+/* ========== DASHBOARD POLISH ========== */
+
+.stat-card {
+  border-radius: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+button {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+input,
+select,
+textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.incident-row {
+  transition: background 0.2s ease;
+}
+
+.incident-row:hover {
+  background: #f1f5f9;
+}
+/* LOGOUT BUTTON */
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-button span {
+  font-size: 20px;
+}
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.sidebar-footer small {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+/* ========== INCIDENT STATUS CHART ========== */
+
+.status-chart-card {
+  background: #ffffff;
+  padding: 24px;
+  margin: 24px 0;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.status-chart-card h2 {
+  margin: 0 0 6px;
+  color: #172033;
+}
+
+.status-chart-card > p {
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+.status-chart-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 45px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.status-chart-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.status-chart-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.status-chart-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.status-chart-fill.open {
+  background: #3b82f6;
+}
+
+.status-chart-fill.investigating {
+  background: #f59e0b;
+}
+
+.status-chart-fill.monitoring {
+  background: #8b5cf6;
+}
+
+.status-chart-fill.resolved {
+  background: #16a34a;
+}
+
+.status-chart-row small {
+  color: #64748b;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .status-chart-row {
+    grid-template-columns: 110px 1fr 40px;
+    gap: 8px;
+  }
+}
+
+/* ========== PRIORITY DISTRIBUTION CHART ========== */
+
+.priority-chart-card {
+  background: #ffffff;
+  padding: 24px;
+  margin: 24px 0;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.priority-chart-card h2 {
+  margin: 0 0 6px;
+  color: #172033;
+}
+
+.priority-chart-card > p {
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+.priority-chart-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.priority-chart-fill.critical {
+  background: #dc2626;
+}
+
+.priority-chart-fill.high {
+  background: #f97316;
+}
+
+.priority-chart-fill.medium {
+  background: #eab308;
+}
+
+.priority-chart-fill.low {
+  background: #16a34a;
+}
+/* ========== RECENT ACTIVITY TIMELINE ========== */
+
+.activity-timeline-card {
+  background: #ffffff;
+  padding: 24px;
+  margin: 24px 0;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.activity-timeline-card h2 {
+  margin: 0 0 6px;
+  color: #172033;
+}
+
+.activity-timeline-card > p {
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+.activity-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-timeline-item {
+  display: flex;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.activity-timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 0;
+  width: 2px;
+  background: #dbeafe;
+}
+
+.activity-timeline-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #3b82f6;
+  border: 2px solid #dbeafe;
+  position: relative;
+  z-index: 1;
+}
+
+.activity-timeline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.activity-timeline-content strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.activity-timeline-content small {
+  color: #64748b;
+  font-size: 12px;
 }

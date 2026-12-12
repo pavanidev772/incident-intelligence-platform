@@ -3,6 +3,49 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from datetime import datetime
 
 
+class UserRegister(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("full_name", "email")
+    @classmethod
+    def prevent_blank_text(cls, value):
+        if not value.strip():
+            raise ValueError("This field cannot be empty")
+        return value.strip()
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value):
+        return value.strip().lower()
+
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value):
+        return value.strip().lower()
+
+
+class UserResponse(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
 class IncidentCreate(BaseModel):
     title: str = Field(min_length=3, max_length=150)
     description: str = Field(min_length=10, max_length=3000)

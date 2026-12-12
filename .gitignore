@@ -33,3 +33,4 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+backend/reset_account.py
