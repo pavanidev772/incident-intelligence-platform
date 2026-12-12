@@ -1,22 +1,23 @@
-# Incident Intelligence Platform
+# IncidentIQ – AI Incident Intelligence Platform
 
-A full-stack incident management and investigation platform built with **React, FastAPI, Python, and SQLite**.
+A full-stack incident management and investigation platform built using React, FastAPI, Python, and PostgreSQL.
 
 ## Overview
 
-The Incident Intelligence Platform helps operations teams report, track, investigate, and manage technical incidents through a centralized dashboard.
+IncidentIQ is designed to help operations teams report, track, investigate, and manage technical incidents through a centralized dashboard.
 
-It provides incident tracking, investigation notes, activity history, analytics, and preliminary investigation suggestions.
+The platform provides incident tracking, investigation notes, activity history, analytics, and preliminary investigation suggestions.
 
-## Features
+## Key Features
 
+- **User Authentication** – Registration and login using JWT-based authentication.
 - **Incident Reporting** – Create incidents with descriptions, categories, and priorities.
-- **Incident Tracking** – Monitor incidents through Open, Investigating, Monitoring, and Resolved statuses.
+- **Incident Tracking** – Track incidents through Open, Investigating, Monitoring, and Resolved statuses.
 - **Investigation Assistant** – Generate preliminary investigation suggestions using predefined rules.
 - **Investigation Notes** – Record and review investigation findings.
 - **Activity History** – Track important actions performed on incidents.
 - **Analytics Dashboard** – View incident priorities, categories, and resolution progress.
-- **Profile Management** – Save basic profile details in the browser.
+- **Profile Management** – Manage basic profile information in the browser.
 
 ## Technology Stack
 
@@ -25,8 +26,9 @@ It provides incident tracking, investigation notes, activity history, analytics,
 | Frontend | React, JavaScript, CSS |
 | Development Tool | Vite |
 | Backend | Python, FastAPI |
-| Database | SQLite |
+| Database | PostgreSQL (Neon) |
 | ORM | SQLAlchemy |
+| Authentication | JWT |
 | API Documentation | Swagger UI |
 
 ## Project Structure
@@ -37,7 +39,8 @@ incident-intelligence-platform/
 │   ├── main.py
 │   ├── database.py
 │   ├── models.py
-│   └── schemas.py
+│   ├── schemas.py
+│   └── auth.py
 ├── public/
 ├── src/
 │   ├── assets/
@@ -46,15 +49,14 @@ incident-intelligence-platform/
 │   ├── index.css
 │   └── main.jsx
 ├── package.json
-├── package-lock.json
 └── README.md
 ```
 
-## Installation and Setup
+## Local Installation and Setup
 
 ### Prerequisites
 
-- Python
+- Python 3.12+
 - Node.js and npm
 - Git
 
@@ -67,14 +69,14 @@ cd incident-intelligence-platform
 
 ### 2. Set up the backend
 
-Open a terminal in the project directory:
-
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install fastapi "uvicorn[standard]" sqlalchemy pydantic
+pip install -r requirements.txt
 ```
+
+Configure your backend environment variables in `backend/.env`. Never commit passwords, secret keys, or database credentials.
 
 Start the backend:
 
@@ -82,9 +84,9 @@ Start the backend:
 python -m uvicorn main:app --reload
 ```
 
-Backend URL: http://127.0.0.1:8000
+Backend URL: `http://127.0.0.1:8000`
 
-API documentation: http://127.0.0.1:8000/docs
+API documentation: `http://127.0.0.1:8000/docs`
 
 ### 3. Set up the frontend
 
@@ -95,11 +97,11 @@ npm install
 npm run dev
 ```
 
-Open the local frontend URL shown in the terminal, usually:
+Open the local frontend URL displayed in the terminal, usually:
 
-http://localhost:5173
+`http://localhost:5173`
 
-The SQLite database is created automatically when the backend starts.
+Configure the frontend API URL through the root `.env` file.
 
 ## API Endpoints
 
@@ -123,9 +125,14 @@ These are preliminary suggestions, not verified root causes or predictions from 
 
 ## Project Status
 
-This project is currently a local prototype.
+Core features have been implemented and tested locally. Additional testing, security improvements, and deployment verification are ongoing.
 
-Authentication, additional security improvements, and online deployment are planned future enhancements.
+## Future Improvements
+
+- Enhanced mobile experience
+- Improved profile synchronisation
+- Additional security testing
+- Production deployment improvements
 
 ## Author
 
