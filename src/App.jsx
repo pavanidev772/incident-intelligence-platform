@@ -45,6 +45,7 @@ function App() {
   const [page, setPage] = useState("Dashboard");
   const [selectedId, setSelectedId] = useState(null);
   const [selectedNotes, setSelectedNotes] = useState([]);
+  const [selectedActivities, setSelectedActivities] = useState([]);
   const [dashboardActivities, setDashboardActivities] = useState([]);
 
   const [note, setNote] = useState("");
