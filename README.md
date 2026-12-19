@@ -33,15 +33,22 @@ A full-stack web application designed to help teams report, track, investigate, 
 
 React frontend → FastAPI REST API → SQLAlchemy → PostgreSQL
 
-## 📸 Screenshots
+## 📸 Application Screenshots
 
-Add your actual project screenshots here:
+### Login Page
+![Login Page](Login%20page.png)
 
-- Login page
-- Dashboard
-- Incidents page
-- Incident details
-- Analytics page
+### Dashboard
+![Dashboard](Dashboard.png)
+
+### Incidents
+![Incidents](Incidents_Page.png)
+
+### Incident Details
+![Incident Details](Incident%20details%20page.png)
+
+### Analytics
+![Analytics](Analytics%20page.png)
 
 ## 🎯 Purpose
 
